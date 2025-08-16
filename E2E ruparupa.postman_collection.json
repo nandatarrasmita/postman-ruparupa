@@ -1,0 +1,309 @@
+{
+	"info": {
+		"_postman_id": "7e7796be-f58e-482f-8e7c-10d29ff81eaa",
+		"name": "E2E ruparupa",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "31270505"
+	},
+	"item": [
+		{
+			"name": "Add to Cart",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"\r",
+									"// Status check\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Response structure\r",
+									"pm.test(\"Response has required fields\", function () {\r",
+									"    pm.expect(res).to.have.property(\"error\", false);\r",
+									"    pm.expect(res).to.have.property(\"message\", \"success\");\r",
+									"    pm.expect(res).to.have.property(\"data\");\r",
+									"});\r",
+									"\r",
+									"// Access token check\r",
+									"pm.test(\"Access token is returned\", function () {\r",
+									"    pm.expect(res.data).to.have.property(\"access_token\").that.is.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"// Save environment variables\r",
+									"pm.environment.set(\"authToken\", res.data.access_token);\r",
+									"pm.environment.set(\"customerId\", res.data.user.customer_id);\r",
+									"pm.environment.set(\"minicartId\", res.data.user.minicart_id);\r",
+									"\r",
+									"console.log(\"Login successful. Token saved:\", res.data.access_token);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"user\": \"shimarin@tes.cc\",\r\n    \"password\": \"Abcd1234!\",\r\n    \"minicart_id\": null\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://beta.wapi.ruparupastg.my.id/klk/validate-password",
+							"protocol": "https",
+							"host": [
+								"beta",
+								"wapi",
+								"ruparupastg",
+								"my",
+								"id"
+							],
+							"path": [
+								"klk",
+								"validate-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Filtering Products",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let res = pm.response.json();\r",
+									"\r",
+									"// Status check\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Response structure\r",
+									"pm.test(\"Response contains products\", function () {\r",
+									"    pm.expect(res).to.have.property(\"data\");\r",
+									"    pm.expect(res.data).to.have.property(\"products\");\r",
+									"    pm.expect(res.data.products).to.be.an(\"array\").that.is.not.empty;\r",
+									"});\r",
+									"\r",
+									"// Product structure\r",
+									"let product = res.data.products[0];\r",
+									"\r",
+									"pm.test(\"Product has required fields\", function () {\r",
+									"    pm.expect(product).to.have.property(\"id\");\r",
+									"    pm.expect(product).to.have.property(\"name\");\r",
+									"    pm.expect(product).to.have.property(\"is_in_stock\");\r",
+									"    pm.expect(product).to.have.property(\"brand\");\r",
+									"    pm.expect(product.brand).to.have.property(\"name\");\r",
+									"    pm.expect(product).to.have.property(\"variants\").that.is.an(\"array\").that.is.not.empty;\r",
+									"    pm.expect(product.variants[0]).to.have.property(\"sku\");\r",
+									"    pm.expect(product.variants[0]).to.have.property(\"prices\");\r",
+									"});\r",
+									"\r",
+									"// Price check\r",
+									"pm.test(\"Product has valid price\", function () {\r",
+									"    pm.expect(product.variants[0].prices[0].price).to.be.a(\"number\").that.is.above(0);\r",
+									"});\r",
+									"\r",
+									"// Save environment variables\r",
+									"pm.environment.set(\"sku\", product.variants[0].sku);\r",
+									"\r",
+									"console.log(\"Saved SKU:\", product.variants[0].sku);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://beta.wapi.ruparupastg.my.id/product/v2/category/furniture/kursi/kursi-makan.html?size=50&sort=matching&categoryId=6941&locations=490,910&city_id=910&province_id=490&brands=157&isRuleBased=false&from=0&lat=-6.243373&lon=106.784425",
+							"protocol": "https",
+							"host": [
+								"beta",
+								"wapi",
+								"ruparupastg",
+								"my",
+								"id"
+							],
+							"path": [
+								"product",
+								"v2",
+								"category",
+								"furniture",
+								"kursi",
+								"kursi-makan.html"
+							],
+							"query": [
+								{
+									"key": "size",
+									"value": "50"
+								},
+								{
+									"key": "sort",
+									"value": "matching"
+								},
+								{
+									"key": "categoryId",
+									"value": "6941"
+								},
+								{
+									"key": "locations",
+									"value": "490,910"
+								},
+								{
+									"key": "city_id",
+									"value": "910"
+								},
+								{
+									"key": "province_id",
+									"value": "490"
+								},
+								{
+									"key": "brands",
+									"value": "157"
+								},
+								{
+									"key": "isRuleBased",
+									"value": "false"
+								},
+								{
+									"key": "from",
+									"value": "0"
+								},
+								{
+									"key": "lat",
+									"value": "-6.243373"
+								},
+								{
+									"key": "lon",
+									"value": "106.784425"
+								}
+							]
+						},
+						"description": "Generated from cURL: curl -XGET https://beta.wapi.ruparupastg.my.id/product/v2/category/furniture/kursi/kursi-makan.html?size=50&sort=matching&categoryId=6941&locations=490,910&city_id=910&province_id=490&brands=157&isRuleBased=false&from=0&lat=-6.243373&lon=106.784425"
+					},
+					"response": []
+				},
+				{
+					"name": "Add to Cart",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Parse request + response\r",
+									"let req = JSON.parse(request.data); \r",
+									"let res = pm.response.json();\r",
+									"\r",
+									"// ✅ Status check\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// ✅ Response structure\r",
+									"pm.test(\"Response has required fields\", function () {\r",
+									"    pm.expect(res).to.have.property(\"error\", false);\r",
+									"    pm.expect(res).to.have.property(\"message\", \"success\");\r",
+									"    pm.expect(res).to.have.property(\"data\");\r",
+									"});\r",
+									"\r",
+									"// ✅ Cart structure\r",
+									"pm.test(\"Cart has minicart_id and totals\", function () {\r",
+									"    pm.expect(res.data).to.have.property(\"minicart_id\").that.is.a(\"string\");\r",
+									"    pm.expect(res.data).to.have.property(\"grand_total\").that.is.a(\"number\");\r",
+									"    pm.expect(res.data).to.have.property(\"subtotal\").that.is.a(\"number\");\r",
+									"});\r",
+									"\r",
+									"// ✅ Customer data\r",
+									"pm.test(\"Customer data is present\", function () {\r",
+									"    pm.expect(res.data).to.have.property(\"customer\");\r",
+									"    pm.expect(res.data.customer).to.have.property(\"customer_id\").that.is.a(\"number\");\r",
+									"    pm.expect(res.data.customer).to.have.property(\"customer_email\").that.is.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"// ✅ Items check\r",
+									"pm.test(\"Cart contains items\", function () {\r",
+									"    pm.expect(res.data).to.have.property(\"items\").that.is.an(\"array\").that.is.not.empty;\r",
+									"});\r",
+									"\r",
+									"// ✅ SKU validation\r",
+									"pm.test(\"Requested SKU matches response SKU\", function () {\r",
+									"    let requestSku = req.item.sku;\r",
+									"    let responseSku = res.data.items[0].group_items[0].sku;\r",
+									"    pm.expect(responseSku).to.eql(requestSku);\r",
+									"});\r",
+									"\r",
+									"// ✅ Minicart_id validation\r",
+									"pm.test(\"Requested minicart_id matches response minicart_id\", function () {\r",
+									"    let requestMinicartId = req.minicart_id;\r",
+									"    let responseMinicartId = res.data.minicart_id;\r",
+									"    pm.expect(responseMinicartId).to.eql(requestMinicartId);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{authToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"minicart_id\": \"{{minicartId}}\",\r\n    \"cart_type\": \"\",\r\n    \"device\": \"desktop\",\r\n    \"company_code\": \"ODI\",\r\n    \"item\": {\r\n        \"sku\": \"{{sku}}\",\r\n        \"qty\": 1,\r\n        \"store_code\": \"\",\r\n        \"utm_parameter\": \"https://beta.www.ruparupastg.my.id/p/informa-haisley-kursi-makan-krem-beige.html?itm_source=megamenu-megamenu-kursi-makan&itm_campaign=third-level&itm_term=10562027&itm_device=desktop\",\r\n        \"affiliate\": {},\r\n        \"shipping_address\": {\r\n            \"customer_address_id\": null\r\n        }\r\n    },\r\n    \"device_token\": \"\",\r\n    \"store_code\": \"\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://beta.wapi.ruparupastg.my.id/cart/v3",
+							"protocol": "https",
+							"host": [
+								"beta",
+								"wapi",
+								"ruparupastg",
+								"my",
+								"id"
+							],
+							"path": [
+								"cart",
+								"v3"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
